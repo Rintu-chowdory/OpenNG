@@ -2,6 +2,7 @@ package auth
 
 import (
 	"encoding/base64"
+	"html/template"
 	"math/rand"
 	"net"
 	"strconv"
@@ -14,6 +15,8 @@ import (
 
 	"github.com/mrhaoxx/OpenNG/dns"
 	http "github.com/mrhaoxx/OpenNG/http"
+	"github.com/mrhaoxx/OpenNG/i18n"
+	"github.com/mrhaoxx/OpenNG/metrics"
 	"github.com/mrhaoxx/OpenNG/ssh"
 	utils "github.com/mrhaoxx/OpenNG/utils"
 
@@ -381,20 +384,45 @@ func (mgr *policyBaseAuth) HandleHTTPCgi(ctx *http.HttpCtx, path string) http.Re
 			ctx.Redirect(truepath, http.StatusFound)
 			break
 		}
+		// the login and denied pages follow the visitor's language
+		lang := i18n.Negotiate(ctx.Req)
+		if ctx.Req.URL.Query().Get("lang") != "" {
+			ctx.SetCookie(&stdhttp.Cookie{
+				Name:     i18n.CookieName,
+				Value:    string(lang),
+				Path:     "/",
+				MaxAge:   365 * 24 * 60 * 60,
+				SameSite: stdhttp.SameSiteLaxMode,
+			})
+		}
+		text := i18n.Strings(lang)
+		switcher := langSwitcher(r, lang)
+
 		if session != nil {
 			ctx.Resp.Header().Set("Refresh", "5")
 			ctx.Resp.Header().Add("Content-Type", "text/html; charset=utf-8")
 			ctx.Resp.WriteHeader(http.StatusForbidden)
-			permission_denied.Execute(ctx.Resp, map[string]string{"r": r, "user": session.id()})
+			metrics.IncAuthFailure("policy")
+			permission_denied.Execute(ctx.Resp, struct {
+				R        string
+				User     string
+				Lang     string
+				L        map[string]string
+				Switcher template.HTML
+			}{R: r, User: session.id(), Lang: string(lang), L: text, Switcher: switcher})
 		} else {
 			ctx.Resp.Header().Add("Content-Type", "text/html; charset=utf-8")
 			userlogin.Execute(ctx.Resp, struct {
-				R   string
-				UTC string
-				DO  string
-				TAR string
-				RIP string
-			}{R: r, TAR: ctx.Req.Host + truepath, DO: Maindomain, UTC: time.Now().UTC().Format("2006\u201101\u201102\u00A015:04:05\u00A0UTC"), RIP: ctx.RemoteIP})
+				R        string
+				UTC      string
+				DO       string
+				TAR      string
+				RIP      string
+				Lang     string
+				L        map[string]string
+				Switcher template.HTML
+			}{R: r, TAR: ctx.Req.Host + truepath, DO: Maindomain, UTC: time.Now().UTC().Format("2006‑01‑02 15:04:05 UTC"), RIP: ctx.RemoteIP,
+				Lang: string(lang), L: text, Switcher: switcher})
 
 		}
 	case "/logout":

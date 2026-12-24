@@ -47,17 +47,72 @@ It currently supports linux, windows, macos
 - DNS Server
 
 
+## Languages
+
+The pages NetGATE serves itself speak **English, Deutsch and বাংলা**:
+
+- `?lang=de` (or `en`, `bn`) on any login URL switches the page and remembers the choice in a `netgate_lang` cookie
+- without an explicit choice the browser's `Accept-Language` header decides, English is the fallback
+- translated: the login page, the "permission denied" page, their buttons and placeholders, plus the language switcher
+- the embedded admin UI (the YAML editor) keeps its English strings, they ship inside the prebuilt bundle
+
+Translations live in [i18n/i18n.go](./i18n/i18n.go). Adding a language is one table plus one entry in `Supported`.
+
+## Metrics
+
+`Config.Metrics` serves a Prometheus exposition on the host that routes to the built-in web UI:
+
+```yaml
+version: 6
+Config:
+  Metrics:
+    Enable: true
+    Path: /metrics      # default
+    Token: ""           # optional bearer token, empty means open
+```
+
+Exposed series:
+
+| metric | type | labels |
+| --- | --- | --- |
+| `netgate_http_requests_total` | counter | `host`, `method`, `code` |
+| `netgate_http_request_duration_seconds` | histogram | `host` |
+| `netgate_http_response_bytes_total` | counter | `host` |
+| `netgate_tcp_connections_total` | counter | |
+| `netgate_tcp_traffic_bytes_total` | counter | `direction` |
+| `netgate_auth_failures_total` | counter | `reason` |
+| `netgate_dns_queries_total` | counter | `rcode` |
+| `netgate_uptime_seconds`, `netgate_build_info` | gauge | |
+
+A scrape job:
+
+```yaml
+scrape_configs:
+  - job_name: netgate
+    scheme: https
+    static_configs:
+      - targets: ["netgate.lan"]
+    authorization:
+      credentials: <Token>
+```
+
+The registry and the exposition format are implemented in [metrics/](./metrics), so the gateway gains no new dependency.
+
 ## Installation
 You can find the *(not that)latest* OpenNG release on the [release page](https://github.com/mrhaoxx/OpenNG/releases). But a release is not made so often. So I recommend you to **build it yourself**.
 
 We provide a up-to-date docker image on [dockerhub](https://hub.docker.com/r/mrhaoxx/ng), which is built by github actions from the latest main branch. I highly recommend you to **use the docker image**.
 
 ### Build from source
+You need Go 1.25+ and Node 20+ (the web UI is compiled with webpack and embedded into the binary).
+
 ```bash
 git clone https://github.com/mrhaoxx/OpenNG
 cd OpenNG
 bash build.sh
 ```
+
+`build.sh` builds the UI itself when `ui/html/dist` is missing, so a fresh clone compiles in one step.
 
 ### Docker
 ```bash

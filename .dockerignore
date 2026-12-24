@@ -1,0 +1,8 @@
+.git
+.github
+ui/html/node_modules
+ui/html/dist
+*.log
+config.yaml
+OpenNG
+OpenNG.exe

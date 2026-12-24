@@ -4,6 +4,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"github.com/mrhaoxx/OpenNG/metrics"
 	"io"
 	"io/fs"
 	stdhttp "net/http"
@@ -44,6 +45,11 @@ func (*UI) Hosts() utils.GroupRegexp {
 	return nil
 }
 func (u *UI) HandleHTTP(ctx *http.HttpCtx) http.Ret {
+	if metrics.Enabled() && ctx.Req.URL.Path == metrics.Path() {
+		metrics.ServeHTTP(ctx.Resp, ctx.Req)
+		return http.RequestEnd
+	}
+
 	switch ctx.Req.URL.Path {
 
 	case "/":

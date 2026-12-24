@@ -2,6 +2,7 @@ package tcp
 
 import (
 	"errors"
+	"github.com/mrhaoxx/OpenNG/metrics"
 	"net"
 	"sync"
 	"sync/atomic"
@@ -41,7 +42,10 @@ func (c *controller) Deliver(conn *Conn) {
 	c.activeConnections[conn.Id] = conn
 	c.muActiveConnection.Unlock()
 
+	metrics.IncTCPConnection()
+
 	defer func() { // cleanup
+		metrics.AddTCPBytes(atomic.LoadUint64(&conn.bytesrx), atomic.LoadUint64(&conn.bytestx))
 		conn.AppendPath("-")
 		c.muActiveConnection.Lock()
 		delete(c.activeConnections, conn.Id)

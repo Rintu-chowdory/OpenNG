@@ -103,6 +103,27 @@ var refs_assertions = map[string]Assert{
 							},
 						},
 					},
+					"Metrics": {
+						Desc: "prometheus exposition of the runtime counters",
+						Type: "map",
+						Sub: AssertMap{
+							"Enable": {
+								Desc:    "serve the metrics endpoint",
+								Type:    "bool",
+								Default: false,
+							},
+							"Path": {
+								Desc:    "path the metrics are served on",
+								Type:    "string",
+								Default: "/metrics",
+							},
+							"Token": {
+								Desc:    "optional bearer token required to scrape; empty means no authentication",
+								Type:    "string",
+								Default: "",
+							},
+						},
+					},
 				},
 			},
 		},

@@ -1,8 +1,9 @@
 {{define "content"}}
-<div><p><strong>Permission Denied</strong></p></div>
+<div><p><strong>{{.L.denied_title}}</strong></p></div>
 <div><p>
-    <small>{{.user}} :</small><br>
-    <small>You do not have the permission to continue this request</small><br>
+    <small>{{.User}} :</small><br>
+    <small>{{.L.denied_body}}</small><br>
 </p></div>
-<p> <a href="login?r={{.r}}" style="color: black;">Refresh</a> or <a href="logout?r={{.r}}" style="color: black;">Logout</a></p>
+<p> <a href="login?r={{.R}}" style="color: black;">{{.L.refresh}}</a> or <a href="logout?r={{.R}}" style="color: black;">{{.L.logout}}</a></p>
+<div style="padding-top:14px">{{.Switcher}}</div>
 {{end}}

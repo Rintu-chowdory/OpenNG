@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"github.com/mrhaoxx/OpenNG/metrics"
 	"os"
 	"time"
 
@@ -277,6 +278,13 @@ func LoadCfg(cfgs []byte, reload bool) error {
 }
 
 func GlobalCfg(config *ArgNode) error {
+
+	if m, err := config.Get("Metrics"); err == nil {
+		metrics.Configure(m.MustGet("Enable").ToBool(), m.MustGet("Path").ToString(), m.MustGet("Token").ToString())
+		if m.MustGet("Enable").ToBool() {
+			fmt.Fprintln(os.Stderr, "metrics enabled:", m.MustGet("Path").ToString())
+		}
+	}
 
 	if logger, err := config.Get("Logger"); err == nil {
 

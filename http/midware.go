@@ -1,6 +1,7 @@
 package http
 
 import (
+	"github.com/mrhaoxx/OpenNG/metrics"
 	"net/http"
 	"strconv"
 	"strings"
@@ -134,6 +135,11 @@ func (h *Midware) Process(RequestCtx *HttpCtx) {
 		if RequestCtx.Req.URL.Path == "" {
 			RequestCtx.Req.URL.Path = "~"
 		}
+
+		// prometheus counters: one hook for every request, whatever handled it
+		metrics.IncHTTPRequest(RequestCtx.Req.Host, RequestCtx.Req.Method, RequestCtx.Resp.code)
+		metrics.ObserveHTTPDuration(RequestCtx.Req.Host, time.Since(RequestCtx.starttime))
+		metrics.AddHTTPResponseBytes(RequestCtx.Req.Host, RequestCtx.Resp.writtenBytes)
 
 		// log.Println("r"+strconv.FormatUint(RequestCtx.Id, 10), RequestCtx.Req.RemoteAddr, time.Since(RequestCtx.starttime).Round(1*time.Microsecond),
 		// 	"c"+strconv.FormatUint(RequestCtx.conn.Id, 10),

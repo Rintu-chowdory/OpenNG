@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"github.com/mrhaoxx/OpenNG/metrics"
 	"os"
 	"runtime"
 	"time"
@@ -32,6 +33,8 @@ func main() {
 	zlog.Logger = zlog.Output(log.Loggers)
 
 	// zlog.Logger = zlog.Output(zerolog.ConsoleWriter{Out: os.Stderr, TimeFormat: time.RFC3339Nano})
+
+	metrics.SetBuildInfo(gitver, buildstamp)
 
 	fmt.Fprintf(os.Stderr, "NetGATE - A Inbound Gateway\n")
 	flag.Parse()

@@ -1,6 +1,7 @@
 package dns
 
 import (
+	"github.com/mrhaoxx/OpenNG/metrics"
 	"net"
 	"strings"
 	"sync/atomic"
@@ -59,6 +60,7 @@ func (s *server) ServeDNS(w dns.ResponseWriter, req *dns.Msg) {
 	id := atomic.AddUint64(&s.count, 1)
 	startTime := time.Now()
 	defer func() {
+		metrics.IncDNSQuery(RcodeTypeMap[m.Rcode])
 		// log.Println("d"+strconv.FormatUint(id, 10), w.RemoteAddr().String(), time.Since(startTime).Round(1*time.Microsecond), RcodeTypeMap[m.Rcode], joinTypes(req.Question), joinNames(req.Question))
 		zlog.Info().
 			Str("type", "dns/request").
